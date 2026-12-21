@@ -19,6 +19,10 @@ const SVC = {
   h: { t: 'الخزامى فقط', d: 'ركن ضيافة الخزامى', ic: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 10h12v4a6 6 0 0 1-12 0z"/><path d="M17 11h2a2 2 0 0 1 0 4h-2"/><path d="M9 3v3M13 3v3"/></svg>' },
   b: { t: 'تصوير + الخزامى', d: 'استوديو كاف وركن ضيافة الخزامى معاً', ic: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>' }
 };
+const CAM = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const CUP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 10h12v4a6 6 0 0 1-12 0z"/><path d="M17 11h2a2 2 0 0 1 0 4h-2"/></svg>';
+const BADGE = { s: `<i class="c">${CAM} تصوير</i>`, h: `<i class="k">${CUP} الخزامى</i>`, b: `<i class="c">${CAM} تصوير</i><i class="k">${CUP} الخزامى</i>` };
+const LEGEND = `<div class="legend"><span><i class="ld sv-s"></i>تصوير فقط</span><span><i class="ld sv-h"></i>الخزامى فقط</span><span><i class="ld sv-b"></i>تصوير + الخزامى</span></div>`;
 const svcOf = b => b.studio && b.hosp ? 'b' : b.hosp ? 'h' : 's';
 
 // ---------- Firebase ----------
@@ -49,11 +53,12 @@ const sorted = () => [...bookings.values()].filter(b => b.date).sort((a, b) => (
 
 function card(b) {
   const d = parse(b.date);
-  return `<button type="button" class="bk${b.status === 'ملغي' ? ' cancel' : ''}" data-id="${esc(b.id)}">
+  const k = svcOf(b);
+  return `<button type="button" class="bk sv-${k}${b.status === 'ملغي' ? ' cancel' : ''}" data-id="${esc(b.id)}">
   <div class="dt"><b>${d.getDate()}</b><span>${esc(fMon.format(d))}</span></div>
   <div><h3>${esc(b.client)}</h3>
   <div class="meta">${esc([b.type, fTime(b.time), b.venue].filter(Boolean).join(' · '))}</div>
-  <span class="tag st-${esc(b.status)}">${esc(b.status)}</span></div>
+  <span class="sv">${BADGE[k]}</span> <span class="tag st-${esc(b.status)}">${esc(b.status)}</span></div>
   <span class="arr" aria-hidden="true">‹</span></button>`;
 }
 function grouped(arr, emptyTxt) {
@@ -68,15 +73,15 @@ function grouped(arr, emptyTxt) {
 function renderCal() {
   const y = calMonth.getFullYear(), m = calMonth.getMonth();
   const first = new Date(y, m, 1), start = new Date(y, m, 1 - ((first.getDay() + 1) % 7));
-  const by = {}; for (const b of bookings.values()) if (pass(b) && b.status !== 'ملغي') by[b.date] = (by[b.date] || 0) + 1;
+  const by = {}; for (const b of sorted()) if (pass(b) && b.status !== 'ملغي') (by[b.date] = by[b.date] || []).push(svcOf(b));
   let h = `<div class="calhead"><button class="nb" type="button" id="cPrev" aria-label="الشهر السابق">›</button><h2>${esc(fMY.format(first))}</h2><button class="nb" type="button" id="cToday">اليوم</button><button class="nb" type="button" id="cNext" aria-label="الشهر التالي">‹</button></div><div class="cal">`;
   for (let i = 0; i < 7; i++) { const d = new Date(start); d.setDate(start.getDate() + i); h += `<div class="wd">${esc(fWd.format(d))}</div>`; }
   const t = today();
   for (let i = 0; i < 42; i++) {
-    const d = new Date(start); d.setDate(start.getDate() + i); const k = ymd(d), n = by[k] || 0;
-    h += `<button type="button" class="cell${d.getMonth() !== m ? ' out' : ''}${k === t ? ' now' : ''}${k === selDay ? ' sel' : ''}" data-day="${k}" aria-label="${esc(fDay.format(d))}، ${n} حجز"><b>${d.getDate()}</b>${n ? `<span class="cnt">${n}</span>` : ''}</button>`;
+    const d = new Date(start); d.setDate(start.getDate() + i); const k = ymd(d), l = by[k] || [], n = l.length;
+    h += `<button type="button" class="cell${d.getMonth() !== m ? ' out' : ''}${k === t ? ' now' : ''}${k === selDay ? ' sel' : ''}" data-day="${k}" aria-label="${esc(fDay.format(d))}، ${n} حجز"><b>${d.getDate()}</b><span class="dots">${l.map(x => `<i class="ld sv-${x}"></i>`).join('')}</span></button>`;
   }
-  h += '</div>';
+  h += '</div>' + LEGEND;
   return h + grouped(sorted().filter(b => b.date === selDay && pass(b)), 'لا توجد حجوزات في ' + esc(fDay.format(parse(selDay))));
 }
 function renderTeam() {
@@ -104,7 +109,7 @@ function render() {
   if (view === 'team') { $('view').innerHTML = renderTeam(); return; }
   if (!loaded) return;
   let h;
-  if (view === 'list') h = grouped(all.filter(b => b.date >= t && pass(b)), bookings.size ? 'لا توجد حجوزات قادمة' : 'لا توجد حجوزات بعد.');
+  if (view === 'list') h = (bookings.size ? LEGEND : '') + grouped(all.filter(b => b.date >= t && pass(b)), bookings.size ? 'لا توجد حجوزات قادمة' : 'لا توجد حجوزات بعد.');
   else if (view === 'past') h = grouped(all.filter(b => b.date < t && pass(b)).reverse(), 'لا توجد حجوزات سابقة');
   else h = renderCal();
   $('view').innerHTML = h;
@@ -137,7 +142,7 @@ function openView(id) {
   const d = parse(b.date), s = SVC[svcOf(b)], p = priv.get(id) || {};
   $('vTitle').textContent = b.client;
   const kv = (k, v) => v || v === 0 ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
-  let h = `<div class="svcbig"><span class="ic">${s.ic}</span><div><b>${s.t}</b><span>${s.d}</span></div></div>`;
+  let h = `<div class="svcbig sv-${svcOf(b)}"><span class="ic">${s.ic}</span><div><b>${s.t}</b><span>${s.d}</span></div></div>`;
   h += `<dl class="kv">${kv('التاريخ', fDay.format(d))}${kv('بالهجري', fHij.format(d))}${kv('الوقت', fTime(b.time))}${kv('المناسبة', b.type)}${kv('المكان', b.venue)}${kv('الحالة', b.status)}${b.hosp ? kv('عدد الضيوف', b.guests) : ''}${me ? kv('جوال العميل', p.phone) + kv('المبلغ', money(p.total)) : ''}${kv('ملاحظات', b.notes)}</dl>`;
   if (b.updatedBy) h += `<p class="note">آخر تعديل: <bdi>${esc(b.updatedBy)}</bdi>${b.updatedAt ? ' · <bdi>' + esc(new Date(b.updatedAt).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })) + '</bdi>' : ''}</p>`;
   $('vBody').innerHTML = h;
