@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>حجوزات كاف والخزامى</title>
+<meta name="theme-color" content="#2a2236">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حجوزات كاف">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="hrow">
+  <h1>حجوزات كاف والخزامى<small>استوديو كاف للتصوير · ركن ضيافة الخزامى</small></h1>
+  <button class="me" id="meBtn" type="button">دخول الأعضاء</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><b id="stW">–</b><span>هذا الأسبوع</span></div>
+  <div class="stat"><b id="stU">–</b><span>كل الحجوزات القادمة</span></div>
+ </div>
+</div></header>
+<nav><div class="wrap" role="tablist">
+ <button class="tab" role="tab" data-v="list" aria-selected="true" type="button">الحجوزات</button>
+ <button class="tab" role="tab" data-v="cal" aria-selected="false" type="button">التقويم</button>
+ <button class="tab" role="tab" data-v="past" aria-selected="false" type="button">السابقة</button>
+ <button class="tab" role="tab" data-v="team" aria-selected="false" type="button" id="teamTab" hidden>الأعضاء</button>
+ <button class="add" id="addBtn" type="button" hidden>+ حجز جديد</button>
+</div></nav>
+<main><div class="wrap">
+ <div id="warn"></div>
+ <input class="search" id="q" type="search" placeholder="ابحث باسم العميل أو المكان" aria-label="بحث">
+ <div id="view"><p class="empty">جارٍ تحميل الحجوزات…</p></div>
+</div></main>
+
+<dialog id="dlgForm">
+ <form id="bkForm">
+  <div class="dh"><h2 id="fTitle">حجز جديد</h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
+  <div class="db">
+   <label>اسم العميل<input id="fClient" required maxlength="150"></label>
+   <div class="grid2">
+    <label>التاريخ<input id="fDate" type="date" required></label>
+    <label>الوقت<input id="fTime" type="time"></label>
+   </div>
+   <div>
+    <div style="font-weight:700;margin-bottom:6px">الخدمة المطلوبة</div>
+    <div class="svc">
+     <label><input type="radio" name="svc" id="svcS" value="s"> تصوير فقط</label>
+     <label><input type="radio" name="svc" id="svcH" value="h"> الخزامى فقط</label>
+     <label><input type="radio" name="svc" id="svcB" value="b"> كلاهما</label>
+    </div>
+   </div>
+   <div class="grid2">
+    <label>نوع المناسبة<select id="fType"><option>زواج</option><option>ملكة</option><option>خطوبة</option><option>حفل تخرج</option><option>عقيقة</option><option>مناسبة عائلية</option><option>أخرى</option></select></label>
+    <label>الحالة<select id="fStatus"><option>مبدئي</option><option>مؤكد</option><option>منتهي</option><option>ملغي</option></select></label>
+    <label>المكان<input id="fVenue" placeholder="القاعة أو الاستراحة"></label>
+    <label>جوال العميل 🔒<input id="fPhone" type="tel" inputmode="tel" dir="ltr"></label>
+    <label id="gWrap">عدد الضيوف<input id="fGuests" type="number" min="0" inputmode="numeric"></label>
+    <label>المبلغ (ر.س) 🔒<input id="fTotal" type="number" min="0" inputmode="decimal"></label>
+   </div>
+   <label>ملاحظات<textarea id="fNotes" placeholder="الباقة، تفاصيل التصوير أو الضيافة، تعليمات للطاقم"></textarea></label>
+   <p class="note">🔒 الجوال والمبلغ يظهران للأعضاء فقط.</p>
+   <p class="note" id="fClash"></p>
+  </div>
+  <div class="df"><button class="btn" type="button" data-close>إلغاء</button><button class="btn p" type="submit" id="fSave">حفظ الحجز</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgView">
+ <div class="dh"><h2 id="vTitle"></h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
+ <div class="db" id="vBody"></div>
+ <div class="df" id="vActs"><button class="btn d" type="button" id="vDel">حذف</button><button class="btn p" type="button" id="vEdit">تعديل</button></div>
+</dialog>
+
+<dialog id="dlgLogin">
+ <form id="loginForm">
+  <div class="dh"><h2 id="lTitle">دخول الأعضاء</h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
+  <div class="db">
+   <button class="gbtn" type="button" id="gBtn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>الدخول بحساب Google (Gmail)</button>
+   <div class="or">أو بالإيميل</div>
+   <label>الإيميل<input id="lEmail" type="email" dir="ltr" autocomplete="email" required></label>
+   <label>كلمة المرور<input id="lPass" type="password" dir="ltr" autocomplete="current-password" required minlength="6"></label>
+   <p class="err" id="lErr" role="alert"></p>
+   <button class="link" type="button" id="lMode">أول مرة؟ أنشئ كلمة مرور لإيميلك</button>
+   <button class="link" type="button" id="lReset">نسيت كلمة المرور</button>
+  </div>
+  <div class="df"><button class="btn p" type="submit" id="lGo" style="flex:1">دخول</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgAsk">
+ <div class="db"><p id="askTxt" style="margin:0;font-weight:600"></p></div>
+ <div class="df"><button class="btn" type="button" data-close>تراجع</button><button class="btn p" type="button" id="askOk" style="background:#c0392b">نعم، احذف</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

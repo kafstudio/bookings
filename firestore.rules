@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ضع إيميلك هنا (بأحرف صغيرة) - صاحب الموقع والمدير
+    function ownerEmail() { return 'kafstudio2026@gmail.com'; }
+
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function memberDoc() { return /databases/$(database)/documents/members/$(email()); }
+    function isOwner() { return signedIn() && email() == ownerEmail(); }
+    function isMember() { return isOwner() || (signedIn() && exists(memberDoc())); }
+    function isAdmin() { return isOwner() || (signedIn() && exists(memberDoc()) && get(memberDoc()).data.role == 'admin'); }
+
+    // الحجوزات: يشوفها أي شخص معه الرابط، ويعدلها الأعضاء فقط
+    match /bookings/{id} {
+      allow read: if true;
+      allow create, update: if isMember()
+        && request.resource.data.client is string && request.resource.data.client.size() > 0 && request.resource.data.client.size() < 200
+        && request.resource.data.date is string && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow delete: if isMember();
+    }
+    // الجوال والمبلغ: للأعضاء فقط
+    match /private/{id} {
+      allow read, write: if isMember();
+    }
+    // قائمة الأعضاء: يديرها المدير
+    match /members/{e} {
+      allow read: if signedIn() && (e == email() || isAdmin());
+      allow write: if isAdmin() && e == e.lower();
+    }
+  }
+}
