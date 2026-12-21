@@ -15,13 +15,14 @@ const fMY = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { month: 'long
 const fTime = t => { if (!t) return ''; let [h, m] = t.split(':').map(Number); const p = h < 12 ? 'ص' : 'م'; h = h % 12 || 12; return h + ':' + pad(m) + ' ' + p; };
 const money = n => n || n === 0 ? Number(n).toLocaleString('en-US') + ' ر.س' : '';
 const SVC = {
-  s: { t: 'تصوير فقط', d: 'استوديو كاف', ic: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' },
-  h: { t: 'الخزامى فقط', d: 'ركن ضيافة الخزامى', ic: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M5 10h12v4a6 6 0 0 1-12 0z"/><path d="M17 11h2a2 2 0 0 1 0 4h-2"/><path d="M9 3v3M13 3v3"/></svg>' },
-  b: { t: 'تصوير + الخزامى', d: 'استوديو كاف وركن ضيافة الخزامى معاً', ic: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>' }
+  s: { t: 'تصوير فقط', d: 'استوديو كاف', ic: '<img src="mark-kaf-white.png" alt="" class="ik">' },
+  h: { t: 'الخزامى فقط', d: 'ركن ضيافة الخزامى', ic: '<img src="mark-khuzama.png" alt="" class="iz">' },
+  b: { t: 'تصوير + الخزامى', d: 'استوديو كاف وركن ضيافة الخزامى معاً', ic: '<span class="t1"><img src="mark-kaf-white.png" alt="" class="ik"></span><span class="t2"><img src="mark-khuzama.png" alt="" class="iz"></span>' }
 };
 const CAM = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const CUP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 10h12v4a6 6 0 0 1-12 0z"/><path d="M17 11h2a2 2 0 0 1 0 4h-2"/></svg>';
-const BADGE = { s: `<i class="c">${CAM} تصوير</i>`, h: `<i class="k">${CUP} الخزامى</i>`, b: `<i class="c">${CAM} تصوير</i><i class="k">${CUP} الخزامى</i>` };
+const MK = '<img src="mark-kaf.png" alt="" class="mk">', MZ = '<img src="mark-khuzama.png" alt="" class="mz">';
+const BADGE = { s: `<i class="c">${MK} تصوير</i>`, h: `<i class="k">${MZ} الخزامى</i>`, b: `<i class="c">${MK} تصوير</i><i class="k">${MZ} الخزامى</i>` };
 const LEGEND = `<div class="legend"><span><i class="ld sv-s"></i>تصوير فقط</span><span><i class="ld sv-h"></i>الخزامى فقط</span><span><i class="ld sv-b"></i>تصوير + الخزامى</span></div>`;
 const svcOf = b => b.studio && b.hosp ? 'b' : b.hosp ? 'h' : 's';
 

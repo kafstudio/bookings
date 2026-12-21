@@ -113,3 +113,56 @@ textarea{resize:vertical;min-height:80px}
 .dots{display:flex;gap:3px;flex-wrap:wrap}.dots .ld{width:10px;height:10px}
 .svcbig.sv-s{background:var(--camS)}.svcbig.sv-s .ic{background:var(--cam)}.svcbig.sv-s b{color:var(--cam)}
 .svcbig.sv-b{background:linear-gradient(90deg,var(--camS),var(--khS))}.svcbig.sv-b .ic{background:linear-gradient(135deg,var(--cam) 50%,var(--kh) 50%)}.svcbig.sv-b b{color:var(--ink)}
+
+
+/* ===== هوية كاف والخزامى ===== */
+:root{--mauve:#9e80a8;--plum:#4a3a52;--plumD:#3a2d41;
+--bg:light-dark(#fbf9fc,#151118);--ink:light-dark(#2a2130,#f1ebf3);--mute:light-dark(#76697c,#a99cae);
+--line:light-dark(#ebe4ee,#2f2834);--card:light-dark(#ffffff,#1e1922);--soft:light-dark(#f4eff6,#262028);
+--acc:light-dark(#5e4868,#b597c0);--accS:light-dark(#f1e9f4,#2e2534);
+--cam:light-dark(#4a3a52,#c9b0d2);--camS:light-dark(#ede7ef,#2c2530);
+--kh:#8b67d1;--khS:light-dark(#efe8fb,#2a2240)}
+header{background:var(--mauve);color:#fff;padding:0;position:relative}
+.hero{padding:22px 16px 26px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logos{display:flex;align-items:center;gap:18px}
+.logos .kaf{height:70px;width:auto;display:block}
+.sep{width:1px;height:56px;background:#ffffff80}
+.kh{background:#fff;border-radius:14px;height:84px;width:66px;padding:6px 5px;display:block;box-shadow:0 4px 14px #3a2d4133}
+.kh img{width:100%;height:100%;object-fit:contain;display:block}
+.me{background:#ffffff26;border:1px solid #ffffff59;color:#fff}
+.me:hover{background:#ffffff3d}
+h1{color:#fff;margin:22px 0 0;font-size:clamp(30px,6vw,46px);text-shadow:0 1px 0 #3a2d4126}
+.sub{margin:8px 0 0;font-size:17px;font-weight:600;color:#fff}
+.band{background:var(--plum);padding:14px 16px}
+.band .stats{margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:#ffffff14;border-radius:14px;padding:12px 16px;display:flex;align-items:baseline;gap:10px}
+.stat b{font:800 32px/1 Tajawal,sans-serif;color:#fff;margin:0}
+.stat span{color:#e8dcec;font-size:15px}
+nav{background:var(--bg)}
+.tab[aria-selected=true]{background:var(--accS);color:var(--acc)}
+.add,.btn.p{background:var(--acc);color:light-dark(#fff,#1a1420)}
+.dt{background:var(--accS);color:var(--acc)}
+.sv i .mk{height:11px;width:auto}.sv i .mz{height:15px;width:auto}
+.sv i.c{background:var(--camS);color:var(--cam)}.sv i.k{background:var(--khS);color:var(--kh)}
+.bk.sv-s .dt{background:var(--camS);color:var(--cam)}.bk.sv-h .dt{background:var(--khS);color:var(--kh)}
+.bk.sv-b .dt{background:linear-gradient(var(--camS) 50%,var(--khS) 50%);color:var(--ink)}
+.bk.sv-s::before{background:var(--cam)}.bk.sv-h::before{background:var(--kh)}
+.bk.sv-b::before{background:linear-gradient(var(--cam) 50%,var(--kh) 50%)}
+.ld.sv-s{background:var(--cam)}.ld.sv-h{background:var(--kh)}.ld.sv-b{background:linear-gradient(90deg,var(--cam) 50%,var(--kh) 50%)}
+.svcbig .ic{display:flex;gap:4px;align-items:center;justify-content:center;width:auto;min-width:56px;padding:0 10px}
+.svcbig.sv-s .ic{background:var(--plum)}.svcbig.sv-h .ic{background:#fff;border:1px solid var(--line)}
+.svcbig.sv-b .ic{background:none;padding:0;gap:6px}.svcbig .t1,.svcbig .t2{height:56px;border-radius:14px;display:grid;place-items:center;padding:0 10px}.svcbig .t1{background:var(--plum)}.svcbig .t2{background:#fff;border:1px solid var(--line)}
+.svcbig .ik{height:22px;width:auto}.svcbig .iz{height:42px;width:auto}
+.svcbig.sv-s{background:var(--camS)}.svcbig.sv-s b{color:var(--cam)}
+.svcbig.sv-h{background:var(--khS)}.svcbig.sv-h b{color:var(--kh)}
+.svcbig.sv-b{background:linear-gradient(90deg,var(--camS),var(--khS))}.svcbig.sv-b b{color:var(--ink)}
+.cell.sel{background:var(--accS);border-color:var(--acc)}.cell.now{border-color:var(--mauve)}
+.day.today{color:var(--acc)}
+.dlogos{display:flex;gap:10px;align-items:center;margin-inline-start:auto}
+.dlogos img{height:22px;width:auto}.dlogos img+img{height:30px}
+:focus-visible{outline-color:var(--acc)}
+@media(max-width:600px){.hero{padding:18px 16px 22px}.logos{gap:12px}.logos .kaf{height:52px}.sep{height:44px}.kh{height:66px;width:52px;border-radius:12px}h1{margin-top:18px}.sub{font-size:15px}.stat{padding:10px 12px;flex-direction:column;align-items:flex-start;gap:4px}.stat b{font-size:28px}}
+
+.logos .khw{height:92px;width:auto;display:block}
+@media(max-width:600px){.logos .khw{height:72px}}
