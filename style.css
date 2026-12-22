@@ -183,3 +183,8 @@ nav{background:var(--bg)}
 body.locked nav,body.locked #q,body.locked .band{display:none}
 .lock{max-width:420px;margin:40px auto;text-align:center;background:var(--card,#fff);border:1px solid var(--line);border-radius:20px;padding:28px 22px;display:grid;gap:10px;justify-items:center}
 .lock b{font-size:20px}.lock p{margin:0;color:var(--mute)}.lock .dlogos{display:flex;gap:14px;margin:0 0 6px}.lock .dlogos img,.lock .dlogos img+img{height:56px;width:auto;border-radius:12px}
+
+.waprev{display:grid;place-items:center;background:var(--soft);border-radius:14px;padding:10px;min-height:120px}
+.waprev img{max-width:100%;max-height:46vh;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.waprev span{color:var(--mute)}
+a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center;justify-content:center}a.btn.wa{color:#fff}

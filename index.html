@@ -94,7 +94,7 @@
 <dialog id="dlgView">
  <div class="dh"><h2 id="vTitle"></h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
  <div class="db" id="vBody"></div>
- <div class="df" id="vActs"><button class="btn d" type="button" id="vDel">حذف</button><a class="btn wa" id="vWa" href="#" target="_blank" rel="noopener">إرسال للقروب</a><button class="btn p" type="button" id="vEdit">تعديل</button></div>
+ <div class="df" id="vActs"><button class="btn d" type="button" id="vDel">حذف</button><button class="btn wa" type="button" id="vWa">إرسال للقروب</button><button class="btn p" type="button" id="vEdit">تعديل</button></div>
 </dialog>
 
 <dialog id="dlgLogin">
@@ -116,9 +116,10 @@
 <dialog id="dlgWa">
  <div class="db">
   <p style="margin:0;font-weight:700;font-size:19px" id="waTitle">تم حفظ الحجز ✓</p>
-  <p class="note" style="margin:0">تبي ترسل تنبيه لقروب الواتساب؟ يفتح لك واتساب برسالة جاهزة، اختر قروب كاف استوديو واضغط إرسال.</p>
+  <p class="note" style="margin:0">اضغط «إرسال الصورة»، اختر واتساب ثم قروب كاف استوديو. (بدون مبالغ ولا جوال العميل)</p>
+  <div class="waprev"><img id="waPrev" alt="صورة الحجز"><span id="waWait">جارٍ تجهيز الصورة…</span></div>
  </div>
- <div class="df"><button class="btn" type="button" data-close>لاحقاً</button><a class="btn wa" id="waGo" href="#" target="_blank" rel="noopener">إرسال عبر واتساب</a></div>
+ <div class="df"><button class="btn" type="button" data-close>لاحقاً</button><a class="btn" id="waGo" href="#" target="_blank" rel="noopener">نص فقط</a><button class="btn wa" type="button" id="waImg">إرسال الصورة</button></div>
 </dialog>
 
 <dialog id="dlgAsk">

@@ -39,7 +39,63 @@ function waLink(b, isNew) {
   L.push('', '🔗 ' + location.origin + location.pathname);
   return 'https://wa.me/?text=' + encodeURIComponent(L.join('\n'));
 }
-$('waGo') && $('waGo').addEventListener('click', () => setTimeout(() => close($('dlgWa')), 300));
+$('waGo').addEventListener('click', () => setTimeout(() => close($('dlgWa')), 300));
+
+// ---------- صورة الحجز (JPG) ----------
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function wrapText(x, t, w) { const out = []; for (const para of String(t).split('\n')) { let line = ''; for (const wd of para.split(/\s+/)) { const tr = line ? line + ' ' + wd : wd; if (x.measureText(tr).width > w && line) { out.push(line); line = wd; } else line = tr; } out.push(line); } return out.slice(0, 8); }
+async function bookingImage(b, isNew) {
+  const AR = '"IBM Plex Sans Arabic", system-ui, sans-serif';
+  await Promise.all(['700 40px "IBM Plex Sans Arabic"', '500 40px "IBM Plex Sans Arabic"', '800 40px Tajawal'].map(f => document.fonts.load(f).catch(() => { })));
+  const [lk, lz] = await Promise.all([loadImg('logo-kaf-white.png'), loadImg('logo-khuzama-white.png')]);
+  const W = 1080, P = 70, d = parse(b.date), k = svcOf(b);
+  const rows = [['التاريخ', fDay.format(d)], ['بالهجري', fHij.format(d)], ['الوقت', fTime(b.time)], ['المناسبة', b.type], ['المكان', b.venue],
+    ['الخدمة', { s: 'تصوير · استوديو كاف', h: 'ضيافة · الخزامى', b: 'تصوير + ضيافة الخزامى' }[k]],
+    b.studio && ['عدد المصورين', b.photographers], b.hosp && ['عدد المقهوين', b.servers], ['الحالة', b.status]].filter(r => r && r[1]);
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  x.font = '500 32px ' + AR; const notes = b.notes ? wrapText(x, b.notes, W - 2 * P - 60) : [];
+  const RH = 86, top = 520, nh = notes.length ? 80 + notes.length * 48 + 30 : 0;
+  c.width = W; c.height = top + rows.length * RH + nh + 170;
+  x.direction = 'rtl'; x.textBaseline = 'middle';
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, c.height);
+  x.fillStyle = '#9e80a8'; x.fillRect(0, 0, W, 330);
+  const kh = 120, kw = lk ? lk.width / lk.height * kh : 0, zh = 150, zw = lz ? lz.width / lz.height * zh : 0, gap = 70, tw = kw + zw + gap;
+  let lx = (W + tw) / 2; if (lk) x.drawImage(lk, lx - kw, 40 + (zh - kh) / 2, kw, kh); lx -= kw + gap;
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(lx + gap / 2 - 1, 55, 2, 120); if (lz) x.drawImage(lz, lx - zw, 40, zw, zh);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '800 60px Tajawal, ' + AR; x.fillText(isNew ? 'حجز جديد' : 'تحديث حجز', W / 2, 262);
+  x.fillStyle = '#4a3a52'; x.fillRect(0, 330, W, 150);
+  x.fillStyle = '#fff'; x.font = '700 54px ' + AR; x.fillText(b.client, W / 2, 405, W - 2 * P);
+  let y = top;
+  rows.forEach(([l, v], i) => {
+    if (i % 2 === 0) { x.fillStyle = '#f6f1f8'; x.beginPath(); x.roundRect(P - 20, y, W - 2 * P + 40, RH, 18); x.fill(); }
+    x.textAlign = 'right'; x.fillStyle = '#7a6b80'; x.font = '500 32px ' + AR; x.fillText(l, W - P, y + RH / 2);
+    x.fillStyle = l === 'الخدمة' ? (k === 'h' ? '#7b55c4' : '#4a3a52') : '#241c28'; x.font = '700 36px ' + AR; x.fillText(v, W - P - 270, y + RH / 2, W - 2 * P - 280);
+    y += RH; });
+  if (notes.length) { y += 30; x.textAlign = 'right'; x.fillStyle = '#7a6b80'; x.font = '500 32px ' + AR; x.fillText('ملاحظات', W - P, y + 20); y += 62;
+    x.fillStyle = '#241c28'; x.font = '500 32px ' + AR; notes.forEach(t => { x.fillText(t, W - P, y); y += 48; }); }
+  y = c.height - 110; x.fillStyle = '#e6dcea'; x.fillRect(P, y, W - 2 * P, 2);
+  x.textAlign = 'center'; x.fillStyle = '#7a6b80'; x.font = '500 28px ' + AR;
+  x.fillText('حجوزات كاف والخزامى  ·  رقم الحجز ' + String(b.id || '').slice(0, 6).toUpperCase(), W / 2, y + 55);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+}
+let waBlob = null, waB = null;
+function openShare(b, isNew, title) {
+  waB = b; waBlob = null; $('waTitle').textContent = title; $('waGo').href = waLink(b, isNew);
+  $('waPrev').hidden = true; $('waWait').hidden = false; $('waImg').disabled = true;
+  $('dlgWa').showModal();
+  bookingImage(b, isNew).then(bl => { if (waB !== b) return; waBlob = bl; $('waPrev').src = URL.createObjectURL(bl); $('waPrev').hidden = false; $('waWait').hidden = true; $('waImg').disabled = false; })
+    .catch(e => { console.error(e); $('waWait').textContent = 'تعذّر تجهيز الصورة، استخدم «نص فقط».'; });
+}
+$('waImg').addEventListener('click', async () => {
+  if (!waBlob) return;
+  const name = 'KAF-booking-' + waB.date + '.jpg', f = new File([waBlob], name, { type: 'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) {
+    try { await navigator.share({ files: [f] }); close($('dlgWa')); } catch (e) { if (e.name !== 'AbortError') toast('تعذّرت المشاركة'); }
+    return;
+  }
+  const l = document.createElement('a'); l.href = URL.createObjectURL(waBlob); l.download = name; document.body.append(l); l.click(); l.remove();
+  toast('تم تحميل الصورة، أرسلها للقروب من واتساب');
+});
 const svcOf = b => b.studio && b.hosp ? 'b' : b.hosp ? 'h' : 's';
 
 // ---------- Firebase ----------
@@ -171,9 +227,10 @@ function openView(id) {
     h += `<div class="pay"><div><span>الإجمالي</span><b>${esc(money(p.total) || '—')}</b></div><div><span>العربون</span><b>${esc(money(p.deposit) || '—')}</b></div><div class="${r ? 'due' : 'ok'}"><span>المتبقي</span><b>${r === null ? '—' : esc(r ? money(r) : 'مدفوع بالكامل ✓')}</b></div></div>`; }
   if (b.updatedBy) h += `<p class="note">آخر تعديل: <bdi>${esc(b.updatedBy)}</bdi>${b.updatedAt ? ' · <bdi>' + esc(new Date(b.updatedAt).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })) + '</bdi>' : ''}</p>`;
   $('vBody').innerHTML = h;
-  $('vActs').hidden = !me; $('vWa').href = waLink(b, false);
+  $('vActs').hidden = !me;
   if (!$('dlgView').open) $('dlgView').showModal();
 }
+$('vWa').addEventListener('click', () => { const b = bookings.get(viewing); if (b) { close($('dlgView')); openShare(b, false, 'إرسال الحجز للقروب'); } });
 $('vEdit').addEventListener('click', () => { close($('dlgView')); openForm(viewing); });
 $('vDel').addEventListener('click', () => {
   const b = bookings.get(viewing), id = viewing;
@@ -224,7 +281,7 @@ $('bkForm').addEventListener('submit', async e => {
     w.set(fb.doc(db, 'private', id), { phone: $('fPhone').value.trim() });
     if (canMoney(editing)) w.set(fb.doc(db, 'money', id), { total: $('fTotal').value.trim(), deposit: $('fDeposit').value.trim(), by: (editing && money$.get(editing)?.by) || me.email });
     await w.commit();
-    const isNew = !editing; close($('dlgForm')); $('bkForm').reset(); editing = null; selDay = b.date; $('waTitle').textContent = isNew ? 'تم حفظ الحجز الجديد ✓' : 'تم حفظ التعديل ✓'; $('waGo').href = waLink({ ...b, id }, isNew); $('dlgWa').showModal();
+    const isNew = !editing; close($('dlgForm')); $('bkForm').reset(); editing = null; selDay = b.date; openShare({ ...b, id }, isNew, isNew ? 'تم حفظ الحجز الجديد ✓' : 'تم حفظ التعديل ✓');
   } catch (err) { console.error(err); toast('تعذّر الحفظ. تأكد من الإنترنت ومن صلاحيتك.'); }
   $('fSave').disabled = false;
 });
