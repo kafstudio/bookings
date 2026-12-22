@@ -49,7 +49,7 @@ async function bookingImage(b, isNew) {
   await Promise.all(['700 40px "IBM Plex Sans Arabic"', '500 40px "IBM Plex Sans Arabic"', '800 40px Tajawal'].map(f => document.fonts.load(f).catch(() => { })));
   const [lk, lz] = await Promise.all([loadImg('logo-kaf-white.png'), loadImg('logo-khuzama-white.png')]);
   const W = 1080, P = 70, d = parse(b.date), k = svcOf(b);
-  const rows = [['التاريخ', fDay.format(d)], ['بالهجري', fHij.format(d)], ['الوقت', fTime(b.time)], ['المناسبة', b.type], ['المكان', b.venue],
+  const rows = [['التاريخ', fDay.format(d)], ['بالهجري', fHij.format(d)], ['الوقت', fTime(b.time)], ['المناسبة', b.type], ['المكان', b.venue], ['جوال العميل', b.phone ? '\u2066' + b.phone + '\u2069' : ''],
     ['الخدمة', { s: 'تصوير · استوديو كاف', h: 'ضيافة · الخزامى', b: 'تصوير + ضيافة الخزامى' }[k]],
     b.studio && ['عدد المصورين', b.photographers], b.hosp && ['عدد المقهوين', b.servers], ['الحالة', b.status]].filter(r => r && r[1]);
   const c = document.createElement('canvas'), x = c.getContext('2d');
@@ -230,7 +230,7 @@ function openView(id) {
   $('vActs').hidden = !me;
   if (!$('dlgView').open) $('dlgView').showModal();
 }
-$('vWa').addEventListener('click', () => { const b = bookings.get(viewing); if (b) { close($('dlgView')); openShare(b, false, 'إرسال الحجز للقروب'); } });
+$('vWa').addEventListener('click', () => { const b = bookings.get(viewing); if (b) { close($('dlgView')); openShare({ ...b, phone: priv.get(viewing)?.phone || '' }, false, 'إرسال الحجز للقروب'); } });
 $('vEdit').addEventListener('click', () => { close($('dlgView')); openForm(viewing); });
 $('vDel').addEventListener('click', () => {
   const b = bookings.get(viewing), id = viewing;
@@ -281,7 +281,7 @@ $('bkForm').addEventListener('submit', async e => {
     w.set(fb.doc(db, 'private', id), { phone: $('fPhone').value.trim() });
     if (canMoney(editing)) w.set(fb.doc(db, 'money', id), { total: $('fTotal').value.trim(), deposit: $('fDeposit').value.trim(), by: (editing && money$.get(editing)?.by) || me.email });
     await w.commit();
-    const isNew = !editing; close($('dlgForm')); $('bkForm').reset(); editing = null; selDay = b.date; openShare({ ...b, id }, isNew, isNew ? 'تم حفظ الحجز الجديد ✓' : 'تم حفظ التعديل ✓');
+    const isNew = !editing, phone = $('fPhone').value.trim(); close($('dlgForm')); $('bkForm').reset(); editing = null; selDay = b.date; openShare({ ...b, id, phone }, isNew, isNew ? 'تم حفظ الحجز الجديد ✓' : 'تم حفظ التعديل ✓');
   } catch (err) { console.error(err); toast('تعذّر الحفظ. تأكد من الإنترنت ومن صلاحيتك.'); }
   $('fSave').disabled = false;
 });
