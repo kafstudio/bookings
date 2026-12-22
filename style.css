@@ -166,3 +166,20 @@ nav{background:var(--bg)}
 
 .logos .khw{height:92px;width:auto;display:block}
 @media(max-width:600px){.logos .khw{height:72px}}
+
+.crew{border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;margin:0;display:grid;gap:10px}
+.crew legend{font-weight:700;padding:0 6px;color:var(--cam)}.crew.kh2 legend{color:var(--kh)}.crew.money legend{color:var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+@media(max-width:520px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3 .rest{grid-column:1/-1}}
+.rest{background:var(--soft);border-radius:10px;padding:8px 12px;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rest span{font-size:14px;color:var(--mute);font-weight:600}.rest b{font-size:17px}
+.pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pay div{background:var(--soft);border-radius:12px;padding:10px 12px}.pay span{display:block;font-size:13px;color:var(--mute)}.pay b{font-size:16px}
+.pay .due{background:light-dark(#fff3d6,#3a2f10)}.pay .due b{color:light-dark(#8a6100,#f1c75b)}
+.pay .ok{background:light-dark(#e3f4ea,#173826)}.pay .ok b{color:light-dark(#1d7a46,#7fd9a5);font-size:14px}
+.btn.wa{background:#1f8f4e;color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.sv small{font-weight:600;font-size:12px;opacity:.85}
+
+body.locked nav,body.locked #q,body.locked .band{display:none}
+.lock{max-width:420px;margin:40px auto;text-align:center;background:var(--card,#fff);border:1px solid var(--line);border-radius:20px;padding:28px 22px;display:grid;gap:10px;justify-items:center}
+.lock b{font-size:20px}.lock p{margin:0;color:var(--mute)}.lock .dlogos{display:flex;gap:14px;margin:0 0 6px}.lock .dlogos img,.lock .dlogos img+img{height:56px;width:auto;border-radius:12px}

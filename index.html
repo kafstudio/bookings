@@ -44,7 +44,7 @@
 <main><div class="wrap">
  <div id="warn"></div>
  <input class="search" id="q" type="search" placeholder="ابحث باسم العميل أو المكان" aria-label="بحث">
- <div id="view"><p class="empty">جارٍ تحميل الحجوزات…</p></div>
+ <div id="view"><p class="empty">جارٍ التحميل…</p></div>
 </div></main>
 
 <dialog id="dlgForm">
@@ -69,11 +69,22 @@
     <label>الحالة<select id="fStatus"><option>مبدئي</option><option>مؤكد</option><option>منتهي</option><option>ملغي</option></select></label>
     <label>المكان<input id="fVenue" placeholder="القاعة أو الاستراحة"></label>
     <label>جوال العميل 🔒<input id="fPhone" type="tel" inputmode="tel" dir="ltr"></label>
-    <label id="gWrap">عدد الضيوف<input id="fGuests" type="number" min="0" inputmode="numeric"></label>
-    <label>المبلغ (ر.س) 🔒<input id="fTotal" type="number" min="0" inputmode="decimal"></label>
    </div>
+   <fieldset class="crew" id="sWrap"><legend>استوديو كاف</legend>
+    <label>عدد المصورين<select id="fPhotog"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+   </fieldset>
+   <fieldset class="crew kh2" id="hWrap"><legend>الخزامى للضيافة</legend>
+     <label>عدد المقهوين<select id="fServers"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>12</option><option>15</option><option>20</option></select></label>
+   </fieldset>
+   <fieldset class="crew money" id="mWrap"><legend>المبالغ 🔒 <small>(للمدير وصاحب الحجز فقط)</small></legend>
+    <div class="grid3">
+     <label>الإجمالي (ر.س)<input id="fTotal" type="number" min="0" inputmode="decimal"></label>
+     <label>العربون (ر.س)<input id="fDeposit" type="number" min="0" inputmode="decimal"></label>
+     <div class="rest"><span>المتبقي</span><b id="fRest">—</b></div>
+    </div>
+   </fieldset>
    <label>ملاحظات<textarea id="fNotes" placeholder="الباقة، تفاصيل التصوير أو الضيافة، تعليمات للطاقم"></textarea></label>
-   <p class="note">🔒 الجوال والمبلغ يظهران للأعضاء فقط.</p>
+   <p class="note">🔒 جوال العميل للأعضاء فقط، والمبالغ للمدير ومن أضاف الحجز فقط. لا تُرسل أي مبالغ في رسالة الواتساب.</p>
    <p class="note" id="fClash"></p>
   </div>
   <div class="df"><button class="btn" type="button" data-close>إلغاء</button><button class="btn p" type="submit" id="fSave">حفظ الحجز</button></div>
@@ -83,7 +94,7 @@
 <dialog id="dlgView">
  <div class="dh"><h2 id="vTitle"></h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div>
  <div class="db" id="vBody"></div>
- <div class="df" id="vActs"><button class="btn d" type="button" id="vDel">حذف</button><button class="btn p" type="button" id="vEdit">تعديل</button></div>
+ <div class="df" id="vActs"><button class="btn d" type="button" id="vDel">حذف</button><a class="btn wa" id="vWa" href="#" target="_blank" rel="noopener">إرسال للقروب</a><button class="btn p" type="button" id="vEdit">تعديل</button></div>
 </dialog>
 
 <dialog id="dlgLogin">
@@ -100,6 +111,14 @@
   </div>
   <div class="df"><button class="btn p" type="submit" id="lGo" style="flex:1">دخول</button></div>
  </form>
+</dialog>
+
+<dialog id="dlgWa">
+ <div class="db">
+  <p style="margin:0;font-weight:700;font-size:19px" id="waTitle">تم حفظ الحجز ✓</p>
+  <p class="note" style="margin:0">تبي ترسل تنبيه لقروب الواتساب؟ يفتح لك واتساب برسالة جاهزة، اختر قروب كاف استوديو واضغط إرسال.</p>
+ </div>
+ <div class="df"><button class="btn" type="button" data-close>لاحقاً</button><a class="btn wa" id="waGo" href="#" target="_blank" rel="noopener">إرسال عبر واتساب</a></div>
 </dialog>
 
 <dialog id="dlgAsk">

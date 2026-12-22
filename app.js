@@ -24,6 +24,22 @@ const CUP = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke=
 const MK = '<img src="mark-kaf.png" alt="" class="mk">', MZ = '<img src="mark-khuzama.png" alt="" class="mz">';
 const BADGE = { s: `<i class="c">${MK} تصوير</i>`, h: `<i class="k">${MZ} الخزامى</i>`, b: `<i class="c">${MK} تصوير</i><i class="k">${MZ} الخزامى</i>` };
 const LEGEND = `<div class="legend"><span><i class="ld sv-s"></i>تصوير فقط</span><span><i class="ld sv-h"></i>الخزامى فقط</span><span><i class="ld sv-b"></i>تصوير + الخزامى</span></div>`;
+const badge = (b, k) => { const c = n => n ? ` <small>· ${esc(n)}</small>` : '';
+  const S = `<i class="c">${MK} تصوير${c(b.photographers && b.photographers + ' مصور')}</i>`, H = `<i class="k">${MZ} الخزامى${c(b.servers && b.servers + ' مقهوي')}</i>`;
+  return k === 's' ? S : k === 'h' ? H : S + H; };
+function waLink(b, isNew) {
+  const d = parse(b.date), svc = { s: 'تصوير (استوديو كاف)', h: 'ضيافة (الخزامى)', b: 'تصوير + ضيافة الخزامى' }[svcOf(b)];
+  const L = [isNew ? '📅 *حجز جديد*' : '✏️ *تحديث حجز*', '', '👤 العميل: ' + b.client, '🗓 التاريخ: ' + fDay.format(d) + ' (' + fHij.format(d) + ')'];
+  if (b.time) L.push('⏰ الوقت: ' + fTime(b.time));
+  L.push('🎉 المناسبة: ' + b.type); if (b.venue) L.push('📍 المكان: ' + b.venue);
+  L.push('✨ الخدمة: ' + svc);
+  if (b.studio && b.photographers) L.push('📷 عدد المصورين: ' + b.photographers);
+  if (b.hosp && b.servers) L.push('☕ عدد المقهوين: ' + b.servers);
+  L.push('📌 الحالة: ' + b.status); if (b.notes) L.push('📝 ملاحظات: ' + b.notes);
+  L.push('', '🔗 ' + location.origin + location.pathname);
+  return 'https://wa.me/?text=' + encodeURIComponent(L.join('\n'));
+}
+$('waGo') && $('waGo').addEventListener('click', () => setTimeout(() => close($('dlgWa')), 300));
 const svcOf = b => b.studio && b.hosp ? 'b' : b.hosp ? 'h' : 's';
 
 // ---------- Firebase ----------
@@ -38,7 +54,8 @@ if (location.hostname === 'localhost' && new URLSearchParams(location.search).ha
 // ---------- State ----------
 let bookings = new Map(), priv = new Map(), members = new Map(), loaded = false;
 let me = null; // {email, name, role:'admin'|'editor'} when an approved member
-let unPriv = null, unMem = null;
+let unPriv = null, unMem = null, unMoney = null, money$ = new Map();
+const canMoney = id => me && (me.role === 'admin' || !id || money$.get(id)?.by === me.email);
 let view = 'list', q = '', calMonth = new Date(), selDay = today(), editing = null, viewing = null, askFn = null;
 try { const v = localStorage.getItem('kv'); if (v && v !== 'team') view = v; } catch { }
 
@@ -59,7 +76,7 @@ function card(b) {
   <div class="dt"><b>${d.getDate()}</b><span>${esc(fMon.format(d))}</span></div>
   <div><h3>${esc(b.client)}</h3>
   <div class="meta">${esc([b.type, fTime(b.time), b.venue].filter(Boolean).join(' · '))}</div>
-  <span class="sv">${BADGE[k]}</span> <span class="tag st-${esc(b.status)}">${esc(b.status)}</span></div>
+  <span class="sv">${badge(b, k)}</span> <span class="tag st-${esc(b.status)}">${esc(b.status)}</span></div>
   <span class="arr" aria-hidden="true">‹</span></button>`;
 }
 function grouped(arr, emptyTxt) {
@@ -99,7 +116,11 @@ function renderTeam() {
   h += arr.map(([e, m]) => `<div class="mem"><div><b>${esc(m.name || e)}</b><small>${esc(e)}</small></div><span class="tag">${m.role === 'admin' ? 'مدير' : 'عضو'}</span><button class="btn d" type="button" data-rm="${esc(e)}" style="margin:0">إزالة</button></div>`).join('');
   return h + '</div>';
 }
+let authReady = false, unBk = null;
+const LOCK = `<div class="lock"><div class="dlogos"><img src="mark-kaf.png" alt="كاف"><img src="mark-khuzama.png" alt="الخزامى"></div><b>الحجوزات للأعضاء فقط</b><p>سجّل دخولك بالحساب المضاف من الإدارة لعرض الحجوزات.</p><button class="btn p" type="button" id="lockGo">دخول الأعضاء</button></div>`;
 function render() {
+  document.body.classList.toggle('locked', !me);
+  if (!me) { $('stW').textContent = $('stU').textContent = '–'; $('view').innerHTML = authReady ? LOCK : '<p class="empty">جارٍ التحميل…</p>'; const g = $('lockGo'); if (g) g.onclick = openLogin; return; }
   document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === view));
   $('q').hidden = view === 'team';
   const t = today(), all = sorted();
@@ -144,25 +165,31 @@ function openView(id) {
   $('vTitle').textContent = b.client;
   const kv = (k, v) => v || v === 0 ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
   let h = `<div class="svcbig sv-${svcOf(b)}"><span class="ic">${s.ic}</span><div><b>${s.t}</b><span>${s.d}</span></div></div>`;
-  h += `<dl class="kv">${kv('التاريخ', fDay.format(d))}${kv('بالهجري', fHij.format(d))}${kv('الوقت', fTime(b.time))}${kv('المناسبة', b.type)}${kv('المكان', b.venue)}${kv('الحالة', b.status)}${b.hosp ? kv('عدد الضيوف', b.guests) : ''}${me ? kv('جوال العميل', p.phone) + kv('المبلغ', money(p.total)) : ''}${kv('ملاحظات', b.notes)}</dl>`;
+  h += `<dl class="kv">${kv('التاريخ', fDay.format(d))}${kv('بالهجري', fHij.format(d))}${kv('الوقت', fTime(b.time))}${kv('المناسبة', b.type)}${kv('المكان', b.venue)}${kv('الحالة', b.status)}${b.studio ? kv('عدد المصورين', b.photographers) : ''}${b.hosp ? kv('عدد المقهوين', b.servers) : ''}${me ? kv('جوال العميل', p.phone) : ''}${kv('ملاحظات', b.notes)}</dl>`;
+  const m = money$.get(id) || {};
+  if (me && (m.total || m.deposit)) { const p = m; const t = num(p.total), dp = num(p.deposit) || 0, r = t === null ? null : Math.max(t - dp, 0);
+    h += `<div class="pay"><div><span>الإجمالي</span><b>${esc(money(p.total) || '—')}</b></div><div><span>العربون</span><b>${esc(money(p.deposit) || '—')}</b></div><div class="${r ? 'due' : 'ok'}"><span>المتبقي</span><b>${r === null ? '—' : esc(r ? money(r) : 'مدفوع بالكامل ✓')}</b></div></div>`; }
   if (b.updatedBy) h += `<p class="note">آخر تعديل: <bdi>${esc(b.updatedBy)}</bdi>${b.updatedAt ? ' · <bdi>' + esc(new Date(b.updatedAt).toLocaleString('ar-SA-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' })) + '</bdi>' : ''}</p>`;
   $('vBody').innerHTML = h;
-  $('vActs').hidden = !me;
+  $('vActs').hidden = !me; $('vWa').href = waLink(b, false);
   if (!$('dlgView').open) $('dlgView').showModal();
 }
 $('vEdit').addEventListener('click', () => { close($('dlgView')); openForm(viewing); });
 $('vDel').addEventListener('click', () => {
   const b = bookings.get(viewing), id = viewing;
   ask('حذف حجز ' + b.client + ' بتاريخ ' + fDay.format(parse(b.date)) + '؟ لا يمكن التراجع.', 'نعم، احذف', async () => {
-    try { const w = fb.writeBatch(db); w.delete(fb.doc(db, 'bookings', id)); w.delete(fb.doc(db, 'private', id)); await w.commit(); close($('dlgView')); toast('تم حذف الحجز'); }
+    try { const w = fb.writeBatch(db); w.delete(fb.doc(db, 'bookings', id)); w.delete(fb.doc(db, 'private', id)); w.delete(fb.doc(db, 'money', id)); await w.commit(); close($('dlgView')); toast('تم حذف الحجز'); }
     catch { toast('تعذّر الحذف'); }
   });
 });
 
 // ---------- Booking form ----------
-const F = { Client: 'client', Date: 'date', Time: 'time', Type: 'type', Status: 'status', Venue: 'venue', Guests: 'guests', Notes: 'notes' };
+const F = { Client: 'client', Date: 'date', Time: 'time', Type: 'type', Status: 'status', Venue: 'venue', Photog: 'photographers', Servers: 'servers', Notes: 'notes' };
 const curSvc = () => document.querySelector('input[name=svc]:checked')?.value;
-const syncSvc = () => { $('gWrap').hidden = curSvc() === 's'; };
+const syncSvc = () => { const v = curSvc(); $('sWrap').hidden = !v || v === 'h'; $('hWrap').hidden = !v || v === 's'; };
+const num = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+function syncRest() { const t = num($('fTotal').value), d = num($('fDeposit').value); $('fRest').textContent = t === null ? '—' : money(Math.max(t - (d || 0), 0)); }
+$('fTotal').addEventListener('input', syncRest); $('fDeposit').addEventListener('input', syncRest);
 document.querySelectorAll('input[name=svc]').forEach(r => r.addEventListener('change', syncSvc));
 $('fDate').addEventListener('change', clash);
 function clash() {
@@ -176,7 +203,7 @@ function openForm(id) {
   const p = (id && priv.get(id)) || {};
   $('fTitle').textContent = id ? 'تعديل الحجز' : 'حجز جديد';
   for (const f in F) $('f' + f).value = b[F[f]] ?? '';
-  $('fPhone').value = p.phone ?? ''; $('fTotal').value = p.total ?? '';
+  $('fPhone').value = p.phone ?? ''; const m = (id && money$.get(id)) || {}; $('fTotal').value = m.total ?? ''; $('fDeposit').value = m.deposit ?? ''; syncRest(); $('mWrap').hidden = !canMoney(id);
   document.querySelectorAll('input[name=svc]').forEach(r => r.checked = false);
   if (id) $('svc' + svcOf(b).toUpperCase()).checked = true;
   syncSvc(); clash();
@@ -188,15 +215,16 @@ $('bkForm').addEventListener('submit', async e => {
   const sv = curSvc(); if (!sv) return toast('اختر الخدمة: تصوير أو الخزامى أو كلاهما');
   const id = editing || (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
   const b = {}; for (const f in F) b[F[f]] = $('f' + f).value.trim();
-  b.studio = sv !== 'h'; b.hosp = sv !== 's'; if (!b.hosp) b.guests = '';
+  b.studio = sv !== 'h'; b.hosp = sv !== 's'; if (!b.hosp) b.servers = ''; if (!b.studio) b.photographers = '';
   b.updatedBy = me.name; b.updatedAt = Date.now();
   $('fSave').disabled = true;
   try {
     const w = fb.writeBatch(db);
     w.set(fb.doc(db, 'bookings', id), b);
-    w.set(fb.doc(db, 'private', id), { phone: $('fPhone').value.trim(), total: $('fTotal').value.trim() });
+    w.set(fb.doc(db, 'private', id), { phone: $('fPhone').value.trim() });
+    if (canMoney(editing)) w.set(fb.doc(db, 'money', id), { total: $('fTotal').value.trim(), deposit: $('fDeposit').value.trim(), by: (editing && money$.get(editing)?.by) || me.email });
     await w.commit();
-    close($('dlgForm')); $('bkForm').reset(); editing = null; selDay = b.date; toast('تم حفظ الحجز');
+    const isNew = !editing; close($('dlgForm')); $('bkForm').reset(); editing = null; selDay = b.date; $('waTitle').textContent = isNew ? 'تم حفظ الحجز الجديد ✓' : 'تم حفظ التعديل ✓'; $('waGo').href = waLink({ ...b, id }, isNew); $('dlgWa').showModal();
   } catch (err) { console.error(err); toast('تعذّر الحفظ. تأكد من الإنترنت ومن صلاحيتك.'); }
   $('fSave').disabled = false;
 });
@@ -241,15 +269,24 @@ $('meBtn').addEventListener('click', () => {
 });
 
 // ---------- Auth state ----------
+// نقل المبالغ القديمة من «private» إلى «money» (مرة واحدة، يقوم بها المدير)
+async function migrateMoney(email) {
+  try {
+    const s = await fb.getDocs(fb.collection(db, 'private')); const w = fb.writeBatch(db); let n = 0;
+    for (const d of s.docs) { const v = d.data(); if (!('total' in v) && !('deposit' in v)) continue;
+      w.set(fb.doc(db, 'money', d.id), { total: v.total ?? '', deposit: v.deposit ?? '', by: email }); w.set(fb.doc(db, 'private', d.id), { phone: v.phone ?? '' }); n++; }
+    if (n) await w.commit();
+  } catch (e) { console.error(e); }
+}
 function setWarn(html) { $('warn').innerHTML = html; }
-function stopMember() { unPriv?.(); unMem?.(); unPriv = unMem = null; priv = new Map(); members = new Map(); }
+function stopMember() { unBk?.(); unBk = null; bookings = new Map(); loaded = false; if ($('dlgView').open) close($('dlgView')); unPriv?.(); unMem?.(); unMoney?.(); unPriv = unMem = unMoney = null; priv = new Map(); members = new Map(); money$ = new Map(); }
 function applyMe() {
   $('addBtn').hidden = !me; $('teamTab').hidden = !(me && me.role === 'admin');
   if (!me && view === 'team') view = 'list';
   render();
 }
 fb.onAuthStateChanged(auth, async u => {
-  stopMember(); me = null; setWarn('');
+  stopMember(); me = null; setWarn(''); authReady = true;
   if (!u) { $('meBtn').textContent = 'دخول الأعضاء'; applyMe(); return; }
   const email = (u.email || '').toLowerCase();
   $('meBtn').textContent = (u.displayName || email.split('@')[0]) + ' · خروج';
@@ -268,15 +305,21 @@ fb.onAuthStateChanged(auth, async u => {
   }
   me = { email, role, name: name || email.split('@')[0] };
   $('meBtn').textContent = me.name + ' · خروج';
+  subBookings();
   unPriv = fb.onSnapshot(fb.collection(db, 'private'), s => { priv = new Map(s.docs.map(d => [d.id, d.data()])); if (viewing && $('dlgView').open) openView(viewing); }, () => { });
+  const mq = role === 'admin' ? fb.collection(db, 'money') : fb.query(fb.collection(db, 'money'), fb.where('by', '==', email));
+  unMoney = fb.onSnapshot(mq, s => { money$ = new Map(s.docs.map(d => [d.id, d.data()])); if (viewing && $('dlgView').open) openView(viewing); }, () => { });
+  if (role === 'admin') migrateMoney(email);
   if (role === 'admin') unMem = fb.onSnapshot(fb.collection(db, 'members'), s => { members = new Map(s.docs.map(d => [d.id, d.data()])); if (view === 'team') render(); }, () => { });
   applyMe();
 });
 
 // ---------- Public bookings ----------
+function subBookings() {
 const tm = setTimeout(() => { if (!loaded) $('view').innerHTML = '<p class="empty">تأخر الاتصال… تأكد من الإنترنت ثم حدّث الصفحة.</p>'; }, 12000);
-fb.onSnapshot(fb.collection(db, 'bookings'), s => {
+unBk = fb.onSnapshot(fb.collection(db, 'bookings'), s => {
   clearTimeout(tm); bookings = new Map(s.docs.map(d => [d.id, { ...d.data(), id: d.id }])); loaded = true; render();
   if (viewing && $('dlgView').open && bookings.has(viewing)) openView(viewing);
 }, err => { clearTimeout(tm); console.error(err); $('view').innerHTML = '<p class="empty">تعذّر تحميل الحجوزات. تأكد من إعداد الموقع.</p>'; });
+}
 render();
